@@ -1,0 +1,16 @@
+{
+  "name": "tsava",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Layered toolkit for inventorying, parsing and validating the AI Builders Digest Markdown corpus",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "inventory": "node --experimental-strip-types src/cli.ts inventory",
+    "validate": "node --experimental-strip-types src/cli.ts validate",
+    "registry": "node --experimental-strip-types src/cli.ts registry"
+  }
+}
