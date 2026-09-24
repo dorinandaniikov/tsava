@@ -112,3 +112,14 @@ export class FileCorpusAdapter {
     return docs;
   }
 }
+
+export function createFileCorpusAdapter(options: CorpusOptions): FileCorpusAdapter {
+  return new FileCorpusAdapter(options);
+}
+
+export function validateLoadedDocuments(documents: readonly DocumentRecord[]): ValidationReport {
+  const issues = documents.flatMap((doc) => validateDocumentRecord(doc));
+  issues.push(...detectDuplicateIds(documents));
+  const failed = new Set(issues.map((issue) => issue.moduleId)).size;
+  return { checked: documents.length, passed: failed === 0, failed, issues };
+}
