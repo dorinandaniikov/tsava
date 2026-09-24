@@ -125,3 +125,19 @@ export function createDocumentParser(options?: { maxSources?: number; strict?: b
 export function parseDocument(raw: string, filename: string): DocumentRecord {
   return new DocumentParser().parse(raw, { filename });
 }
+
+function readRequiredField(lines: string[], label: string, filename: string): string {
+  for (const line of lines.slice(0, 10)) {
+    const value = extractField(line, label);
+    if (value !== null) return value;
+  }
+  throw new TsavaError(errorCodes.INVALID_FIELD, `Missing metadata field: ${label}`, {
+    filename,
+    field: label,
+  });
+}
+
+function collectParagraphs(lines: string[]): string[] {
+  return lines.map((line) => line.trim()).filter((line) => line.length > 0);
+}
+
