@@ -17,3 +17,103 @@ export interface ParseOptions {
   strict?: boolean;
 }
 
+export class DocumentParser {
+  private readonly maxSources: number;
+  private readonly strict: boolean;
+
+  constructor(options: { maxSources?: number; strict?: boolean } = {}) {
+    this.maxSources = options.maxSources ?? 10000;
+    this.strict = options.strict ?? true;
+    if (!Number.isInteger(this.maxSources) || this.maxSources <= 0) {
+      throw new TsavaError(errorCodes.INVALID_OPTION, 'maxSources must be a positive integer', {
+        maxSources: this.maxSources,
+      });
+    }
+  }
+
+  parse(raw: string, options: ParseOptions): DocumentRecord {
+    const parts = parseModuleId(options.filename);
+    if (!parts) {
+      throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Filename must match aaaaa-00000.md', {
+        filename: options.filename,
+      });
+    }
+    if (typeof raw !== 'string' || raw.trim().length === 0) {
+      throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Document content is empty', {
+        filename: parts.filename,
+      });
+    }
+
+    const lines = splitLines(raw);
+    const title = lines[0]?.trim() ?? '';
+    if (!title) {
+      throw new TsavaError(errorCodes.INVALID_FIELD, 'Document title is missing', {
+        filename: parts.filename,
+        field: 'title',
+      });
+    }
+
+    const updatedAt = readRequiredField(lines, '更新时间', parts.filename);
+    if (!TIMESTAMP_PATTERN.test(updatedAt)) {
+      throw new TsavaError(errorCodes.INVALID_FIELD, `Invalid timestamp: ${updatedAt}`, {
+        filename: parts.filename,
+        field: 'updatedAt',
+      });
+    }
+
+    const columnLine = readRequiredField(lines, '栏目', parts.filename);
+    const columnMatch = /^(.*?)\s+主题：\s*(.*)$/.exec(columnLine);
+    if (!columnMatch) {
+      throw new TsavaError(errorCodes.INVALID_FIELD, 'Column line must contain a 主题 section', {
+        filename: parts.filename,
+        field: 'column',
+      });
+    }
+
+    const summaryIndex = lines.findIndex((line) => line.trim() === '摘要');
+    const bodyIndex = lines.findIndex((line) => line.trim() === '正文');
+    const digestIndex = lines.findIndex((line) => line.trim() === NEWS_DIGEST_HEADING);
+    if (summaryIndex === -1 || bodyIndex <= summaryIndex || digestIndex <= bodyIndex) {
+      throw new TsavaError(
+        errorCodes.INVALID_DOCUMENT,
+        'Document must contain ordered 摘要, 正文 and news digest headings',
+        { filename: parts.filename },
+      );
+    }
+
+    const summary = collectParagraphs(lines.slice(summaryIndex + 1, bodyIndex)).join('\n');
+    const body = collectParagraphs(lines.slice(bodyIndex + 1, digestIndex));
+    if (!summary || body.length === 0) {
+      throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Summary or body is empty', {
+        filename: parts.filename,
+      });
+    }
+
+    const sections = parseSections(lines.slice(digestIndex + 1), parts.filename, this.maxSources);
+    const sourceCount = sections.reduce((total, section) => total + section.items.length, 0);
+    if (sections.length === 0) {
+      throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'No news sections found', {
+        filename: parts.filename,
+      });
+    }
+    if (this.strict && sourceCount === 0) {
+      throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'No news items found', {
+        filename: parts.filename,
+      });
+    }
+
+    return {
+      id: parts.id,
+      filename: parts.filename,
+      title,
+      updatedAt,
+      column: columnMatch[1].trim(),
+      topic: columnMatch[2].trim(),
+      summary,
+      body,
+      sections,
+      sourceCount,
+      digest: shortDigest(raw),
+    };
+  }
+}
