@@ -9,3 +9,106 @@ import { buildInventorySummary, detectDuplicateIds } from '../domain/corpus.ts';
 import { mergeValidationReports, validateDocumentRecord, validateRawDocument } from '../validation/document.ts';
 import { compareModuleIds, isSafeModuleId } from '../utils/paths.ts';
 
+export class FileCorpusAdapter {
+  readonly rootDir: string;
+  private readonly pattern: RegExp;
+
+  constructor(options: CorpusOptions) {
+    if (!options || typeof options.rootDir !== 'string' || !options.rootDir.trim()) {
+      throw new TsavaError(errorCodes.INVALID_OPTION, 'rootDir must be a non-empty string');
+    }
+    if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 0)) {
+      throw new TsavaError(errorCodes.INVALID_OPTION, 'limit must be a non-negative integer', {
+        limit: options.limit,
+      });
+    }
+    this.rootDir = resolve(options.rootDir);
+    this.pattern = options.pattern ?? /^[a-z]{5}-\d{5}\.md$/;
+    this.limit = options.limit;
+  }
+
+  private readonly limit?: number;
+
+  async listFilenames(): Promise<string[]> {
+    try {
+      const entries = await readdir(this.rootDir, { withFileTypes: true });
+      return entries
+        .filter((entry) => entry.isFile() && isSafeModuleId(entry.name) && this.pattern.test(entry.name))
+        .map((entry) => entry.name)
+        .sort(compareModuleIds);
+    } catch (error) {
+      throw toTsavaError(error, errorCodes.IO_FAILURE);
+    }
+  }
+
+  async loadOne(filename: string): Promise<DocumentRecord> {
+    if (!isSafeModuleId(filename)) {
+      throw new TsavaError(errorCodes.INVALID_OPTION, `Invalid corpus module id: ${filename}`, {
+        filename,
+      });
+    }
+    const raw = await this.readRaw(filename);
+    return createDocumentParser().parse(raw, { filename });
+  }
+
+  async loadAll(): Promise<DocumentRecord[]> {
+    const filenames = await this.listFilenames();
+    const selected = this.limit === undefined ? filenames : filenames.slice(0, this.limit);
+    const results: DocumentRecord[] = [];
+    for (const filename of selected) {
+      const raw = await this.readRaw(filename);
+      results.push(createDocumentParser().parse(raw, { filename }));
+    }
+    return results;
+  }
+
+  async validateAll(): Promise<ValidationReport> {
+    const filenames = await this.listFilenames();
+    const selected = this.limit === undefined ? filenames : filenames.slice(0, this.limit);
+    const reports: ValidationReport[] = [];
+    for (const filename of selected) {
+      const raw = await this.readRaw(filename);
+      reports.push(validateRawDocument(raw, filename));
+    }
+    const merged = mergeValidationReports(reports);
+    const identifiers = await this.loadAllIds(selected);
+    merged.issues.push(...detectDuplicateIds(identifiers));
+    merged.failed = new Set(merged.issues.map((issue) => issue.moduleId)).size;
+    merged.passed = merged.failed === 0;
+    return merged;
+  }
+
+  async writeInventoryJson(targetPath: string): Promise<string> {
+    const documents = await this.loadAll();
+    const summary = buildInventorySummary(documents);
+    const output = resolve(targetPath);
+    try {
+      await mkdir(join(output, '..'), { recursive: true });
+      await writeFile(output, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
+    } catch (error) {
+      throw toTsavaError(error, errorCodes.IO_FAILURE);
+    }
+    return output;
+  }
+
+  private async readRaw(filename: string): Promise<string> {
+    try {
+      return await readFile(join(this.rootDir, filename), 'utf8');
+    } catch (error) {
+      throw toTsavaError(error, errorCodes.IO_FAILURE);
+    }
+  }
+
+  private async loadAllIds(filenames: readonly string[]): Promise<DocumentRecord[]> {
+    const docs: DocumentRecord[] = [];
+    for (const filename of filenames) {
+      const raw = await this.readRaw(filename);
+      try {
+        docs.push(createDocumentParser().parse(raw, { filename }));
+      } catch {
+        // Already reported by validateRawDocument above.
+      }
+    }
+    return docs;
+  }
+}
