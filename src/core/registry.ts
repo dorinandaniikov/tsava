@@ -25,3 +25,16 @@ export function assertDependencyAllowed(from: LayerName, to: LayerName): void {
     );
   }
 }
+
+export function validateModuleDescriptor(descriptor: ModuleDescriptor): void {
+  if (!LAYER_ORDER.includes(descriptor.layer)) {
+    throw new TsavaError(errorCodes.INVALID_OPTION, `Unknown layer: ${descriptor.layer}`, {
+      path: descriptor.path,
+    });
+  }
+  for (const dep of descriptor.dependsOn) {
+    assertDependencyAllowed(descriptor.layer, dep);
+  }
+}
+
+/** Index of all first-milestone source modules with their layer assignment. */
