@@ -141,3 +141,62 @@ function collectParagraphs(lines: string[]): string[] {
   return lines.map((line) => line.trim()).filter((line) => line.length > 0);
 }
 
+function parseSections(lines: string[], filename: string, maxSources: number): DocumentSection[] {
+  const sections: DocumentSection[] = [];
+  let current: DocumentSection | null = null;
+  let pendingStatement: string | null = null;
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    if (SECTION_HEADING_PATTERN.test(line)) {
+      if (pendingStatement !== null) {
+        throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Statement without a following source', {
+          filename,
+          statement: truncate(pendingStatement, 80),
+        });
+      }
+      current = { heading: line, items: [] };
+      sections.push(current);
+      continue;
+    }
+
+    if (current === null) continue;
+    if (line.startsWith(SOURCE_PREFIX)) {
+      if (pendingStatement === null) {
+        throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Source line without a statement', {
+          filename,
+          line: truncate(line, 80),
+        });
+      }
+      if (current.items.length >= maxSources) {
+        throw new TsavaError(errorCodes.INVALID_OPTION, 'News item limit exceeded', {
+          filename,
+          maxSources,
+        });
+      }
+      const url = line.slice(SOURCE_PREFIX.length).trim();
+      const source: SourceRef | null = url ? { label: '来源', url } : null;
+      const item: NewsItem = { statement: pendingStatement, source };
+      current.items.push(item);
+      pendingStatement = null;
+    } else {
+      if (pendingStatement !== null) {
+        throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Consecutive statements without source', {
+          filename,
+          statement: truncate(pendingStatement, 80),
+        });
+      }
+      pendingStatement = line;
+    }
+  }
+
+  if (pendingStatement !== null) {
+    throw new TsavaError(errorCodes.INVALID_DOCUMENT, 'Trailing statement without a source', {
+      filename,
+      statement: truncate(pendingStatement, 80),
+    });
+  }
+  return sections;
+}
