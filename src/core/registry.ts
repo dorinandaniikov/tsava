@@ -1,0 +1,27 @@
+/** Layer definitions and dependency boundary enforcement. */
+
+import { TsavaError, errorCodes } from './errors.ts';
+import { LAYER_ORDER, type LayerName, type ModuleDescriptor } from './types.ts';
+
+export const ALLOWED_LAYER_DEPENDENCIES: Readonly<Record<LayerName, readonly LayerName[]>> = {
+  utils: [],
+  core: ['utils'],
+  domain: ['core', 'utils'],
+  validation: ['domain', 'core', 'utils'],
+  adapters: ['validation', 'domain', 'core', 'utils'],
+};
+
+/** A layer may never depend on itself or on a higher layer. */
+export function isDependencyAllowed(from: LayerName, to: LayerName): boolean {
+  return ALLOWED_LAYER_DEPENDENCIES[from].includes(to);
+}
+
+export function assertDependencyAllowed(from: LayerName, to: LayerName): void {
+  if (!isDependencyAllowed(from, to)) {
+    throw new TsavaError(
+      errorCodes.LAYER_VIOLATION,
+      `Layer '${from}' cannot depend on layer '${to}'`,
+      { from, to, allowed: ALLOWED_LAYER_DEPENDENCIES[from] },
+    );
+  }
+}
