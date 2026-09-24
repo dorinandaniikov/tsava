@@ -110,3 +110,11 @@ export const MODULE_REGISTRY: readonly ModuleDescriptor[] = [
     dependsOn: ['core', 'domain', 'validation', 'utils'],
   },
 ];
+
+export function listRegistryByLayer(layer: LayerName): readonly ModuleDescriptor[] {
+  return MODULE_REGISTRY.filter((entry) => entry.layer === layer);
+}
+
+export function getModuleDescriptor(id: string): ModuleDescriptor | undefined {
+  return MODULE_REGISTRY.find((entry) => entry.id === id);
+}
