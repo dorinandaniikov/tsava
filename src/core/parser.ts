@@ -117,3 +117,11 @@ export class DocumentParser {
     };
   }
 }
+
+export function createDocumentParser(options?: { maxSources?: number; strict?: boolean }): DocumentParser {
+  return new DocumentParser(options);
+}
+
+export function parseDocument(raw: string, filename: string): DocumentRecord {
+  return new DocumentParser().parse(raw, { filename });
+}
