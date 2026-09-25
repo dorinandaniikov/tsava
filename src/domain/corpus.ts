@@ -51,3 +51,27 @@ export function buildInventorySummary(documents: readonly DocumentRecord[]): Inv
   };
 }
 
+export function queryDocuments(documents: readonly DocumentRecord[], query: CorpusQuery = {}): DocumentRecord[] {
+  const limit = query.limit;
+  const offset = query.offset ?? 0;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 0)) {
+    throw new TsavaError(errorCodes.INVALID_OPTION, 'limit must be a non-negative integer', { limit });
+  }
+  if (!Number.isInteger(offset) || offset < 0) {
+    throw new TsavaError(errorCodes.INVALID_OPTION, 'offset must be a non-negative integer', { offset });
+  }
+
+  const keyword = query.keyword?.trim().toLowerCase() ?? '';
+  const filtered = documents.filter((doc) => {
+    if (query.prefix && parseModuleId(doc.filename)?.prefix !== query.prefix) return false;
+    if (query.updatedAt && doc.updatedAt !== query.updatedAt) return false;
+    if (keyword && !`${doc.title} ${doc.summary} ${doc.topic}`.toLowerCase().includes(keyword)) {
+      return false;
+    }
+    return true;
+  });
+
+  const sorted = sortDocuments(filtered);
+  return limit === undefined ? sorted.slice(offset) : sorted.slice(offset, offset + limit);
+}
+
