@@ -75,3 +75,29 @@ export function queryDocuments(documents: readonly DocumentRecord[], query: Corp
   return limit === undefined ? sorted.slice(offset) : sorted.slice(offset, offset + limit);
 }
 
+export function searchNewsItems(documents: readonly DocumentRecord[], keyword: string, limit = 50): SearchHit[] {
+  const needle = keyword.trim().toLowerCase();
+  if (!needle) return [];
+  if (!Number.isInteger(limit) || limit < 0) {
+    throw new TsavaError(errorCodes.INVALID_OPTION, 'limit must be a non-negative integer', { limit });
+  }
+
+  const hits: SearchHit[] = [];
+  for (const doc of sortDocuments(documents)) {
+    for (const section of doc.sections) {
+      for (const item of section.items) {
+        if (item.statement.toLowerCase().includes(needle)) {
+          hits.push({
+            moduleId: doc.id,
+            heading: section.heading,
+            statement: item.statement,
+            source: item.source,
+          });
+          if (hits.length >= limit) return hits;
+        }
+      }
+    }
+  }
+  return hits;
+}
+
