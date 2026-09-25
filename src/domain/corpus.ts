@@ -101,3 +101,35 @@ export function searchNewsItems(documents: readonly DocumentRecord[], keyword: s
   return hits;
 }
 
+export function listDistinctSources(documents: readonly DocumentRecord[]): string[] {
+  const urls = new Set<string>();
+  for (const doc of documents) {
+    for (const section of doc.sections) {
+      for (const item of section.items) {
+        if (item.source?.url) urls.add(item.source.url);
+      }
+    }
+  }
+  return [...urls].sort();
+}
+
+export function allNewsItems(documents: readonly DocumentRecord[]): Iterable<NewsItem> {
+  return documents.flatMap((doc) => doc.sections.flatMap((section) => section.items));
+}
+
+export function detectDuplicateIds(documents: readonly DocumentRecord[]): ValidationIssue[] {
+  const seen = new Set<string>();
+  const issues: ValidationIssue[] = [];
+  for (const doc of documents) {
+    if (seen.has(doc.id)) {
+      issues.push({
+        moduleId: doc.id,
+        code: 'DUPLICATE_MODULE',
+        message: `Duplicate module id: ${doc.id}`,
+        field: 'id',
+      });
+    }
+    seen.add(doc.id);
+  }
+  return issues;
+}
