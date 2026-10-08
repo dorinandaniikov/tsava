@@ -80,3 +80,10 @@ export function validateRawDocument(raw: string, filename: string): ValidationRe
     issues,
   };
 }
+
+export function mergeValidationReports(reports: readonly ValidationReport[]): ValidationReport {
+  const issues = reports.flatMap((report) => report.issues);
+  const checked = reports.reduce((total, report) => total + report.checked, 0);
+  const failed = reports.reduce((total, report) => total + report.failed, 0);
+  return { checked, passed: failed === 0, failed, issues };
+}
