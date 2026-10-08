@@ -55,3 +55,28 @@ export function validateDocumentRecord(doc: DocumentRecord): ValidationIssue[] {
 
   return issues;
 }
+
+/**
+ * Reparses raw content in strict mode and merges structural issues with
+ * record-level checks. Returns a report instead of throwing on bad documents.
+ */
+export function validateRawDocument(raw: string, filename: string): ValidationReport {
+  const issues: ValidationIssue[] = [];
+  try {
+    const doc = parseDocument(raw, filename);
+    issues.push(...validateDocumentRecord(doc));
+  } catch (error) {
+    const code = error instanceof TsavaError ? error.code : errorCodes.INVALID_DOCUMENT;
+    issues.push({
+      moduleId: filename.replace(/\.md$/, ''),
+      code,
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+  return {
+    checked: 1,
+    passed: issues.length === 0,
+    failed: issues.length === 0 ? 0 : 1,
+    issues,
+  };
+}
