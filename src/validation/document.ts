@@ -87,3 +87,8 @@ export function mergeValidationReports(reports: readonly ValidationReport[]): Va
   const failed = reports.reduce((total, report) => total + report.failed, 0);
   return { checked, passed: failed === 0, failed, issues };
 }
+
+/** Helper for tests and adapters that need to assert source-pair integrity. */
+export function countSourceLines(raw: string): number {
+  return raw.split(/\r?\n/).filter((line) => line.trim().startsWith(SOURCE_PREFIX)).length;
+}
