@@ -123,3 +123,9 @@ function parseArgs(args: readonly string[]): Record<string, string | undefined> 
   }
   return options;
 }
+
+if (process.argv[1] && /(?:^|[\\/])cli\.ts$/.test(process.argv[1])) {
+  runCli(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}
