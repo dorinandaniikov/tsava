@@ -105,3 +105,21 @@ export async function runCli(argv: readonly string[], out: CliOutput = defaultOu
     return 1;
   }
 }
+
+function parseArgs(args: readonly string[]): Record<string, string | undefined> {
+  const options: Record<string, string | undefined> = {};
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (!arg.startsWith('--')) continue;
+    const [name, inlineValue] = arg.slice(2).split('=');
+    if (inlineValue !== undefined) {
+      options[name] = inlineValue;
+    } else if (i + 1 < args.length && !args[i + 1].startsWith('--')) {
+      options[name] = args[i + 1];
+      i += 1;
+    } else {
+      options[name] = 'true';
+    }
+  }
+  return options;
+}
