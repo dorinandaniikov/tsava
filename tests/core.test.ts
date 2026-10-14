@@ -44,3 +44,19 @@ test('layer dependency boundaries forbid upward and same-layer imports', () => {
   assert.equal(getModuleDescriptor('domain/corpus')?.layer, 'domain');
   assert.equal(getModuleDescriptor('missing'), undefined);
 });
+
+test('parser extracts metadata, body and source pairs', () => {
+  const doc = parseDocument(makeRawDocument(), 'aczyd-24001.md');
+  assert.equal(doc.id, 'aczyd-24001');
+  assert.equal(doc.title, '2026 中国国际数字贸易博览会：创新驱动数实融合');
+  assert.equal(doc.updatedAt, '2026-09-24 11:29');
+  assert.equal(doc.column, 'AI Builders Digest');
+  assert.equal(doc.topic, '数字经济赋能开放合作新未来');
+  assert.match(doc.summary, /数字孪生/);
+  assert.equal(doc.body.length, 1);
+  assert.equal(doc.sections.length, 1);
+  assert.equal(doc.sections[0].heading, '一、国内时政');
+  assert.equal(doc.sourceCount, 2);
+  assert.equal(doc.sections[0].items[0].source?.url, 'https://example.org/news/1');
+  assert.equal(doc.digest.length, 12);
+});
