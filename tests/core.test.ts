@@ -14,3 +14,15 @@ import {
 import { createDocumentParser, parseDocument } from '../src/core/parser.ts';
 import { LAYER_ORDER } from '../src/core/types.ts';
 import { makeRawDocument } from './helpers/fixtures.ts';
+
+test('error helpers preserve codes and causes', () => {
+  const cause = new Error('disk full');
+  const err = new TsavaError(errorCodes.IO_FAILURE, 'read failed', { cause, details: { path: 'x' } });
+  assert.equal(isTsavaError(err), true);
+  assert.equal(err.code, 'IO_FAILURE');
+  assert.equal(err.cause, cause);
+  assert.deepEqual(err.details, { path: 'x' });
+  assert.equal(toTsavaError(err), err);
+  assert.equal(toTsavaError(cause).message, 'disk full');
+  assert.equal(toTsavaError('boom').code, 'IO_FAILURE');
+});
