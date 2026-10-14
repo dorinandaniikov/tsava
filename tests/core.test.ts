@@ -60,3 +60,23 @@ test('parser extracts metadata, body and source pairs', () => {
   assert.equal(doc.sections[0].items[0].source?.url, 'https://example.org/news/1');
   assert.equal(doc.digest.length, 12);
 });
+
+test('parser rejects invalid inputs with structured errors', () => {
+  assert.throws(() => parseDocument('', 'aczyd-24001.md'), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_DOCUMENT');
+  assert.throws(() => parseDocument(makeRawDocument(), 'bad.md'), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_DOCUMENT');
+  assert.throws(() => parseDocument(makeRawDocument({ updatedAt: '2026/09/24' }), 'aczyd-24001.md'), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_FIELD');
+  assert.throws(() => parseDocument(makeRawDocument({ topic: '' }).replace('主题：', '主题： '), 'aczyd-24001.md'), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_FIELD');
+  assert.throws(() => parseDocument(makeRawDocument({ statements: ['孤立语句。'] }), 'aczyd-24001.md'), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_DOCUMENT');
+  assert.throws(() => new createDocumentParser({ maxSources: 0 }), (err: unknown) =>
+    isTsavaError(err) && err.code === 'INVALID_OPTION');
+  assert.doesNotThrow(() => createDocumentParser({ maxSources: 1 }).parse(makeRawDocument(), { filename: 'aczyd-24001.md' }));
+  assert.throws(
+    () => createDocumentParser({ maxSources: 1 }).parse(makeRawDocument(), { filename: 'aczyd-24001.md' }),
+    (err: unknown) => isTsavaError(err) && err.code === 'INVALID_OPTION',
+  );
+});
