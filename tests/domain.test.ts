@@ -36,3 +36,20 @@ test('queryDocuments filters, sorts and paginates', () => {
   assert.throws(() => queryDocuments(docs, { limit: -1 }), (err: unknown) => err instanceof TsavaError);
   assert.throws(() => queryDocuments(docs, { offset: 1.5 }), (err: unknown) => err instanceof TsavaError);
 });
+
+test('search and source helpers work over news items', () => {
+  const hits = searchNewsItems(docs, 'AI', 1);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].moduleId, 'aczyd-24001');
+  assert.equal(searchNewsItems(docs, '  ').length, 0);
+  assert.equal([...allNewsItems(docs)].length, 4);
+  assert.equal(listDistinctSources(docs).length, 4);
+  assert.throws(() => searchNewsItems(docs, 'AI', -2), (err: unknown) => err instanceof TsavaError);
+});
+
+test('detectDuplicateIds flags repeated module ids', () => {
+  assert.equal(detectDuplicateIds(docs).length, 0);
+  const issues = detectDuplicateIds([...docs, docs[0]]);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].code, 'DUPLICATE_MODULE');
+});
