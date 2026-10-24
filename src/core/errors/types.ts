@@ -1,0 +1,63 @@
+/** Structured error type and conversion helpers. */
+
+import { errorCodes, getErrorTaxonomy, isErrorCode, type ErrorCategory, type ErrorCode } from './codes.ts';
+
+export interface TsavaErrorOptions {
+  code?: ErrorCode;
+  cause?: unknown;
+  details?: Record<string, unknown>;
+}
+
+export class TsavaError extends Error {
+  readonly code: ErrorCode;
+  readonly details: Record<string, unknown>;
+
+  constructor(code: ErrorCode, message: string, options: Omit<TsavaErrorOptions, 'code'> = {}) {
+    super(message, options.cause === undefined ? undefined : { cause: options.cause });
+    this.name = 'TsavaError';
+    this.code = code;
+    this.details = options.details ?? {};
+  }
+
+  /** Category derived from the shared taxonomy. */
+  get category(): ErrorCategory {
+    return getErrorTaxonomy(this.code).category;
+  }
+
+  /** Whether the failure may succeed on a subsequent attempt. */
+  get retryable(): boolean {
+    return getErrorTaxonomy(this.code).retryable;
+  }
+}
+
+export function isTsavaError(value: unknown): value is TsavaError {
+  return value instanceof TsavaError;
+}
+
+export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): TsavaError {
+  if (isTsavaError(error)) return error;
+  const message = error instanceof Error ? error.message : String(error);
+  return new TsavaError(fallbackCode, message, { cause: error });
+}
+
+/** Create a typed error while validating the code against the taxonomy. */
+export function createError(code: ErrorCode, message: string, options: Omit<TsavaErrorOptions, 'code'> = {}): TsavaError {
+  if (!isErrorCode(code)) {
+    throw new TsavaError(errorCodes.INVALID_OPTION, `Unknown error code: ${String(code)}`);
+  }
+  return new TsavaError(code, message, options);
+}
+
+/** Stable single-line rendering used by the CLI and log sinks. */
+export function formatError(error: unknown): string {
+  const normalized = toTsavaError(error);
+  return `[${normalized.code}] ${normalized.message}`;
+}
+
+export function errorCategoryOf(error: unknown): ErrorCategory {
+  return toTsavaError(error).category;
+}
+
+export function isRetryableError(error: unknown): boolean {
+  return toTsavaError(error).retryable;
+}
