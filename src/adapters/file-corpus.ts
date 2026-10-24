@@ -4,7 +4,14 @@ import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { TsavaError, errorCodes, toTsavaError } from '../core/errors/index.ts';
 import { createDocumentParser } from '../core/parser.ts';
-import type { CorpusOptions, DocumentRecord, ValidationReport } from '../core/types.ts';
+import { resolveCorpusConfig, type ResolvedConfig } from '../core/config/index.ts';
+import { createLogger, type Logger } from '../core/logging/index.ts';
+import {
+  tryResultAsync,
+  type CorpusOptions,
+  type DocumentRecord,
+  type ValidationReport,
+} from '../core/contracts/index.ts';
 import { buildInventorySummary, detectDuplicateIds } from '../domain/corpus.ts';
 import { mergeValidationReports, validateDocumentRecord, validateRawDocument } from '../validation/document.ts';
 import { compareModuleIds, isSafeModuleId } from '../utils/paths.ts';
