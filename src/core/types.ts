@@ -1,4 +1,4 @@
-/** Shared contracts for all layers. Depends on core/errors only. */
+/** Backward-compatible facade for shared core contracts. */
 
 import type { ErrorCode } from './errors.ts';
 
