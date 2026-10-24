@@ -82,6 +82,7 @@ export class FileCorpusAdapter {
     merged.issues.push(...detectDuplicateIds(identifiers));
     merged.failed = new Set(merged.issues.map((issue) => issue.moduleId)).size;
     merged.passed = merged.failed === 0;
+    this.logger.info('Validation finished', { checked: merged.checked, failed: merged.failed });
     return merged;
   }
 
