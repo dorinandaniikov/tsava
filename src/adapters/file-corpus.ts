@@ -103,10 +103,10 @@ export class FileCorpusAdapter {
   }
 
   private async readRaw(filename: string): Promise<string> {
-    try {
-      return await readFile(join(this.rootDir, filename), 'utf8');
-    } catch (error) {
-      throw toTsavaError(error, errorCodes.IO_FAILURE);
+    const raw = await tryResultAsync(() => readFile(join(this.rootDir, filename), 'utf8'), errorCodes.IO_FAILURE);
+    if (!raw.ok) {
+      this.logger.error('Failed to read corpus module', { filename }, raw.error);
+      throw raw.error;
     }
   }
 
