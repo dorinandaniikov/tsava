@@ -23,17 +23,11 @@ export class FileCorpusAdapter {
   private readonly logger: Logger;
 
   constructor(options: CorpusOptions) {
-    if (!options || typeof options.rootDir !== 'string' || !options.rootDir.trim()) {
-      throw new TsavaError(errorCodes.INVALID_OPTION, 'rootDir must be a non-empty string');
-    }
-    if (options.limit !== undefined && (!Number.isInteger(options.limit) || options.limit < 0)) {
-      throw new TsavaError(errorCodes.INVALID_OPTION, 'limit must be a non-negative integer', {
-        limit: options.limit,
-      });
-    }
-    this.rootDir = resolve(options.rootDir);
-    this.pattern = options.pattern ?? /^[a-z]{5}-\d{5}\.md$/;
-    this.limit = options.limit;
+    this.config = resolveCorpusConfig(options);
+    this.rootDir = this.config.rootDir;
+    this.pattern = this.config.pattern;
+    this.limit = this.config.limit;
+    this.logger = createLogger({ level: this.config.logLevel });
   }
 
   private readonly limit?: number;
