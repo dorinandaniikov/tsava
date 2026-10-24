@@ -71,7 +71,11 @@ export class FileCorpusAdapter {
     const reports: ValidationReport[] = [];
     for (const filename of selected) {
       const raw = await this.readRaw(filename);
-      reports.push(validateRawDocument(raw, filename));
+      const report = validateRawDocument(raw, filename);
+      if (!report.passed) {
+        this.logger.warn('Document validation failed', { filename }, report.issues[0]);
+      }
+      reports.push(report);
     }
     const merged = mergeValidationReports(reports);
     const identifiers = await this.loadAllIds(selected);
