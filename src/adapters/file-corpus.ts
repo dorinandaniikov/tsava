@@ -20,6 +20,7 @@ export class FileCorpusAdapter {
   readonly rootDir: string;
   readonly config: ResolvedConfig;
   private readonly pattern: RegExp;
+  private readonly logger: Logger;
 
   constructor(options: CorpusOptions) {
     if (!options || typeof options.rootDir !== 'string' || !options.rootDir.trim()) {
