@@ -18,6 +18,7 @@ import { compareModuleIds, isSafeModuleId } from '../utils/paths.ts';
 
 export class FileCorpusAdapter {
   readonly rootDir: string;
+  readonly config: ResolvedConfig;
   private readonly pattern: RegExp;
 
   constructor(options: CorpusOptions) {
