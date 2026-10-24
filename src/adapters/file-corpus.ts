@@ -90,7 +90,7 @@ export class FileCorpusAdapter {
     const documents = await this.loadAll();
     const summary = buildInventorySummary(documents);
     const output = resolve(targetPath);
-    try {
+    const written = await tryResultAsync(async () => {
       await mkdir(join(output, '..'), { recursive: true });
       await writeFile(output, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
     } catch (error) {
