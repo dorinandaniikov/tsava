@@ -98,6 +98,7 @@ export class FileCorpusAdapter {
       this.logger.error('Failed to write inventory', { output }, written.error);
       throw written.error;
     }
+    this.logger.info('Inventory written', { output, totalModules: summary.totalModules });
     return output;
   }
 
