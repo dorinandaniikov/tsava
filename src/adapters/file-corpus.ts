@@ -93,8 +93,10 @@ export class FileCorpusAdapter {
     const written = await tryResultAsync(async () => {
       await mkdir(join(output, '..'), { recursive: true });
       await writeFile(output, `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
-    } catch (error) {
-      throw toTsavaError(error, errorCodes.IO_FAILURE);
+    }, errorCodes.IO_FAILURE);
+    if (!written.ok) {
+      this.logger.error('Failed to write inventory', { output }, written.error);
+      throw written.error;
     }
     return output;
   }
