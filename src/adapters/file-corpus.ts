@@ -108,6 +108,7 @@ export class FileCorpusAdapter {
       this.logger.error('Failed to read corpus module', { filename }, raw.error);
       throw raw.error;
     }
+    return raw.value;
   }
 
   private async loadAllIds(filenames: readonly string[]): Promise<DocumentRecord[]> {
