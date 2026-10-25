@@ -1,4 +1,4 @@
-/** Canonical error types for every layer. Depends only on standard JS. */
+/** Backward-compatible facade for the shared error model. */
 
 export const errorCodes = {
   INVALID_DOCUMENT: 'INVALID_DOCUMENT',
