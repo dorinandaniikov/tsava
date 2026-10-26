@@ -17,3 +17,11 @@ export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes];
 /** Broad family used by callers to decide how to react to a failure. */
 export type ErrorCategory = 'document' | 'input' | 'integrity' | 'system' | 'architecture';
 
+export interface ErrorTaxonomyEntry {
+  readonly code: ErrorCode;
+  readonly category: ErrorCategory;
+  readonly retryable: boolean;
+  readonly description: string;
+}
+
+/** Single source of truth for error codes, their meaning, and retry semantics. */
