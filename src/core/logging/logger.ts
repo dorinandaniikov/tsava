@@ -27,3 +27,31 @@ const LEVEL_SEVERITY: Readonly<Record<LogLevel, number>> = {
   debug: 10,
 };
 
+export function isLevelEnabled(configured: LogLevel, candidate: Exclude<LogLevel, 'silent'>): boolean {
+  return LEVEL_SEVERITY[candidate] >= LEVEL_SEVERITY[configured];
+}
+
+export function isValidLogLevel(value: unknown): value is LogLevel {
+  return typeof value === 'string' && (VALID_LOG_LEVELS as readonly string[]).includes(value);
+}
+
+/** Sanitize context values so records remain JSON-serializable. */
+export function normalizeContext(context?: Record<string, unknown>): Record<string, unknown> | undefined {
+  if (!context) return undefined;
+  const normalized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(context)) {
+    if (value instanceof Error) {
+      normalized[key] = toTsavaError(value).message;
+    } else if (value instanceof RegExp) {
+      normalized[key] = value.source;
+    } else if (typeof value === 'bigint') {
+      normalized[key] = value.toString();
+    } else if (value === undefined) {
+      continue;
+    } else {
+      normalized[key] = value;
+    }
+  }
+  return Object.keys(normalized).length > 0 ? normalized : undefined;
+}
+
