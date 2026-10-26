@@ -86,3 +86,13 @@ export function formatLogRecord(record: LogRecord): string {
   if (record.error) parts.push(`error=[${record.error.code}] ${record.error.message}`);
   return parts.join(' ');
 }
+
+/** Buffered sink used by tests and CLI output adapters. */
+export class MemoryLogSink implements LogSink {
+  readonly records: LogRecord[] = [];
+
+  write(record: LogRecord): void {
+    this.records.push(record);
+  }
+}
+
