@@ -55,3 +55,34 @@ export function normalizeContext(context?: Record<string, unknown>): Record<stri
   return Object.keys(normalized).length > 0 ? normalized : undefined;
 }
 
+export function createLogRecord(
+  level: Exclude<LogLevel, 'silent'>,
+  message: string,
+  context?: Record<string, unknown>,
+  error?: unknown,
+  now: () => Date = () => new Date(),
+): LogRecord {
+  const record: LogRecord = {
+    level,
+    message,
+    timestamp: now().toISOString(),
+  };
+  const safeContext = normalizeContext(context);
+  if (safeContext) record.context = safeContext;
+  if (error !== undefined) {
+    const normalized = toTsavaError(error);
+    record.error = {
+      code: normalized.code,
+      message: normalized.message,
+      retryable: normalized.retryable,
+    };
+  }
+  return record;
+}
+
+export function formatLogRecord(record: LogRecord): string {
+  const parts = [`[${record.timestamp}] [${record.level.toUpperCase()}] ${record.message}`];
+  if (record.context) parts.push(`context=${JSON.stringify(record.context)}`);
+  if (record.error) parts.push(`error=[${record.error.code}] ${record.error.message}`);
+  return parts.join(' ');
+}
