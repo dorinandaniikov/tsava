@@ -25,3 +25,59 @@ export interface ErrorTaxonomyEntry {
 }
 
 /** Single source of truth for error codes, their meaning, and retry semantics. */
+export const ERROR_TAXONOMY: Readonly<Record<ErrorCode, ErrorTaxonomyEntry>> = {
+  INVALID_DOCUMENT: {
+    code: 'INVALID_DOCUMENT',
+    category: 'document',
+    retryable: false,
+    description: 'Raw content violates corpus structure (headings, metadata order, statement/source pairing).',
+  },
+  INVALID_FIELD: {
+    code: 'INVALID_FIELD',
+    category: 'document',
+    retryable: false,
+    description: 'A parsed field is empty, malformed, or inconsistent with derived values.',
+  },
+  MISSING_SOURCE: {
+    code: 'MISSING_SOURCE',
+    category: 'document',
+    retryable: false,
+    description: 'A news statement has no associated source reference.',
+  },
+  UNEXPECTED_HEADING: {
+    code: 'UNEXPECTED_HEADING',
+    category: 'document',
+    retryable: false,
+    description: 'A news section heading does not follow the numbered Chinese heading convention.',
+  },
+  INVALID_OPTION: {
+    code: 'INVALID_OPTION',
+    category: 'input',
+    retryable: false,
+    description: 'A caller-supplied option or configuration value is missing or out of range.',
+  },
+  PATH_OUT_OF_SCOPE: {
+    code: 'PATH_OUT_OF_SCOPE',
+    category: 'input',
+    retryable: false,
+    description: 'A path escapes the configured corpus root or uses an unsafe module id.',
+  },
+  DUPLICATE_MODULE: {
+    code: 'DUPLICATE_MODULE',
+    category: 'integrity',
+    retryable: false,
+    description: 'Two corpus entries resolve to the same module identifier.',
+  },
+  LAYER_VIOLATION: {
+    code: 'LAYER_VIOLATION',
+    category: 'architecture',
+    retryable: false,
+    description: 'A module declares a dependency on its own layer or a higher layer.',
+  },
+  IO_FAILURE: {
+    code: 'IO_FAILURE',
+    category: 'system',
+    retryable: true,
+    description: 'Filesystem access failed while listing, reading, or writing corpus data.',
+  },
+};
