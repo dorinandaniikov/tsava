@@ -96,3 +96,51 @@ export class MemoryLogSink implements LogSink {
   }
 }
 
+export class Logger {
+  private readonly level: LogLevel;
+  private readonly sink: LogSink;
+  private readonly clock: () => Date;
+
+  constructor(options: { level?: LogLevel; sink?: LogSink; clock?: () => Date } = {}) {
+    const level = options.level ?? 'warn';
+    if (!isValidLogLevel(level)) {
+      throw new TypeError(`Invalid log level: ${String(level)}`);
+    }
+    this.level = level;
+    this.sink = options.sink ?? createConsoleLogSink();
+    this.clock = options.clock ?? (() => new Date());
+  }
+
+  get levelName(): LogLevel {
+    return this.level;
+  }
+
+  log(level: Exclude<LogLevel, 'silent'>, message: string, context?: Record<string, unknown>, error?: unknown): void {
+    if (!isLevelEnabled(this.level, level)) return;
+    this.sink.write(createLogRecord(level, message, context, error, this.clock));
+  }
+
+  error(message: string, context?: Record<string, unknown>, error?: unknown): void {
+    this.log('error', message, context, error);
+  }
+
+  warn(message: string, context?: Record<string, unknown>, error?: unknown): void {
+    this.log('warn', message, context, error);
+  }
+
+  info(message: string, context?: Record<string, unknown>): void {
+    this.log('info', message, context);
+  }
+
+  debug(message: string, context?: Record<string, unknown>): void {
+    this.log('debug', message, context);
+  }
+}
+
+export function createConsoleLogSink(out: (line: string) => void = (line) => process.stderr.write(`${line}\n`)): LogSink {
+  return { write: (record) => out(formatLogRecord(record)) };
+}
+
+export function createLogger(options: { level?: LogLevel; sink?: LogSink; clock?: () => Date } = {}): Logger {
+  return new Logger(options);
+}
