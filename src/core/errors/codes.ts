@@ -81,3 +81,9 @@ export const ERROR_TAXONOMY: Readonly<Record<ErrorCode, ErrorTaxonomyEntry>> = {
     description: 'Filesystem access failed while listing, reading, or writing corpus data.',
   },
 };
+
+export const ALL_ERROR_CODES: readonly ErrorCode[] = Object.values(errorCodes);
+
+export function isErrorCode(value: unknown): value is ErrorCode {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ERROR_TAXONOMY, value);
+}
