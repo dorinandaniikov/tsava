@@ -1,7 +1,8 @@
 /** Pure parser for the AI Builders Digest Markdown corpus. */
 
-import { TsavaError, errorCodes } from './errors.ts';
-import type { DocumentRecord, DocumentSection, NewsItem, SourceRef } from './types.ts';
+import { TsavaError, errorCodes } from './errors/index.ts';
+import { requirePositiveInteger } from './config/index.ts';
+import type { DocumentRecord, DocumentSection, NewsItem, ParseOptions, SourceRef } from './contracts/index.ts';
 import { extractField, splitLines, truncate } from '../utils/text.ts';
 import { parseModuleId } from '../utils/paths.ts';
 import { shortDigest } from '../utils/digest.ts';
