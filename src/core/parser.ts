@@ -19,11 +19,6 @@ export class DocumentParser {
   constructor(options: { maxSources?: number; strict?: boolean } = {}) {
     this.maxSources = requirePositiveInteger(options.maxSources, 'maxSources', 10000);
     this.strict = options.strict ?? true;
-    if (!Number.isInteger(this.maxSources) || this.maxSources <= 0) {
-      throw new TsavaError(errorCodes.INVALID_OPTION, 'maxSources must be a positive integer', {
-        maxSources: this.maxSources,
-      });
-    }
   }
 
   parse(raw: string, options: ParseOptions): DocumentRecord {
