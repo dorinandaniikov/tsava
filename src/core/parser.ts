@@ -12,12 +12,6 @@ export const NEWS_DIGEST_HEADING = 'AI Builders Digest 今日热点快报';
 export const SECTION_HEADING_PATTERN = /^[一二三四五六七八九十]+、/;
 export const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 
-export interface ParseOptions {
-  filename: string;
-  maxSources?: number;
-  strict?: boolean;
-}
-
 export class DocumentParser {
   private readonly maxSources: number;
   private readonly strict: boolean;
