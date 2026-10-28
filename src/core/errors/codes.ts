@@ -58,7 +58,31 @@ export const ERROR_TAXONOMY: Readonly<Record<ErrorCode, ErrorTaxonomyEntry>> = {
     code: 'INVALID_OPTION',
     category: 'input',
     retryable: false,
-    description: 'A caller-supplied option or configuration value is missing or out of range.',
+    description: 'A caller-supplied option or configuration value is missing or malformed.',
+  },
+  INVALID_PAYLOAD: {
+    code: 'INVALID_PAYLOAD',
+    category: 'input',
+    retryable: false,
+    description: 'An input payload is null, empty, or not a structured object.',
+  },
+  OUT_OF_RANGE: {
+    code: 'OUT_OF_RANGE',
+    category: 'input',
+    retryable: false,
+    description: 'A numeric input is non-finite or outside its accepted inclusive bounds.',
+  },
+  INVALID_IDENTIFIER: {
+    code: 'INVALID_IDENTIFIER',
+    category: 'input',
+    retryable: false,
+    description: 'An identifier fails its required format or contains unsafe characters.',
+  },
+  DUPLICATE_KEY: {
+    code: 'DUPLICATE_KEY',
+    category: 'input',
+    retryable: false,
+    description: 'A collection contains repeated keys where uniqueness is required.',
   },
   PATH_OUT_OF_SCOPE: {
     code: 'PATH_OUT_OF_SCOPE',
