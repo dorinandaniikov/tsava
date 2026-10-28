@@ -29,3 +29,44 @@ export interface DocumentSectionInput {
   items: NewsItemInput[];
 }
 
+export interface DocumentRecordInput {
+  id: string;
+  filename: string;
+  title: string;
+  updatedAt: string;
+  column: string;
+  topic: string;
+  summary: string;
+  body: string[];
+  sections: DocumentSectionInput[];
+  sourceCount: number;
+  digest: string;
+}
+
+export const MAX_BODY_PARAGRAPHS = 10000;
+export const MAX_SECTIONS = 1000;
+export const MAX_NEWS_ITEMS = 10000;
+
+export function validateSourceRef(value: unknown, name = 'source'): SourceRef {
+  if (value === null) {
+    throw new ValidationError(`${name} must be an object or null`, {
+      code: errorCodes.INVALID_PAYLOAD,
+      name,
+      value,
+    });
+  }
+  const raw = requireObject(value, name);
+  return {
+    label: requireNonEmptyText(raw.label, `${name}.label`, 256),
+    url: requireHttpUrl(raw.url, `${name}.url`),
+  };
+}
+
+export function validateNewsItem(value: unknown, name = 'item'): NewsItem {
+  const raw = requireObject(value, name);
+  const source = raw.source === undefined ? null : validateSourceRef(raw.source, `${name}.source`);
+  return {
+    statement: requireNonEmptyText(raw.statement, `${name}.statement`, 8192),
+    source,
+  };
+}
