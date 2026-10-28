@@ -143,3 +143,35 @@ export function validateDocumentPayload(value: unknown, name = 'document'): Docu
     digest: requireNonEmptyText(raw.digest, `${name}.digest`, 64),
   };
 }
+
+/** Validate a corpus payload and reject duplicate module ids/keys. */
+export function validateDocumentCollection(value: unknown, name = 'documents'): DocumentRecord[] {
+  const items = requireArray<unknown>(value, name, MAX_BODY_PARAGRAPHS).map((doc, index) =>
+    validateDocumentPayload(doc, `${name}[${index}]`),
+  );
+  assertUniqueKeys(items, (doc) => doc.id, name);
+  return items;
+}
+
+/** Validate an optional query object; undefined/null means "no filters". */
+export function validateQueryPayload(value: unknown, name = 'query'): CorpusQuery {
+  if (value === undefined || value === null) return {};
+  const raw = requireObject(value, name);
+  const query: CorpusQuery = {};
+  if (raw.prefix !== undefined && raw.prefix !== null) {
+    query.prefix = requireNonEmptyText(raw.prefix, `${name}.prefix`, 5);
+  }
+  if (raw.updatedAt !== undefined && raw.updatedAt !== null) {
+    query.updatedAt = requireTimestamp(raw.updatedAt, `${name}.updatedAt`);
+  }
+  if (raw.keyword !== undefined && raw.keyword !== null) {
+    query.keyword = requireNonEmptyText(raw.keyword, `${name}.keyword`, 256);
+  }
+  if (raw.limit !== undefined && raw.limit !== null) {
+    query.limit = requireNumberInRange(raw.limit, `${name}.limit`, { min: 0, max: MAX_NEWS_ITEMS, integer: true });
+  }
+  if (raw.offset !== undefined && raw.offset !== null) {
+    query.offset = requireNumberInRange(raw.offset, `${name}.offset`, { min: 0, max: MAX_NEWS_ITEMS, integer: true });
+  }
+  return query;
+}
