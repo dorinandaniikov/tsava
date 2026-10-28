@@ -21,3 +21,20 @@ export interface ValidationErrorOptions {
   constraint?: string;
   cause?: unknown;
 }
+
+/** Error subclass for rejected caller input; always carries an input-category code. */
+export class ValidationError extends TsavaError {
+  readonly inputName: string;
+
+  constructor(message: string, options: ValidationErrorOptions = {}) {
+    const code = options.code ?? errorCodes.INVALID_PAYLOAD;
+    const details: Record<string, unknown> = {};
+    if (options.name !== undefined) details.name = options.name;
+    if (options.field !== undefined) details.field = options.field;
+    if (options.value !== undefined) details.value = options.value;
+    if (options.constraint !== undefined) details.constraint = options.constraint;
+    super(code, message, { cause: options.cause, details });
+    this.name = 'ValidationError';
+    this.inputName = options.name ?? options.field ?? '<input>';
+  }
+}
