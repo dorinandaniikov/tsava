@@ -10,3 +10,14 @@ export const VALIDATION_ERROR_CODES = [
   errorCodes.DUPLICATE_KEY,
   errorCodes.PATH_OUT_OF_SCOPE,
 ] as const;
+
+export type ValidationErrorCode = (typeof VALIDATION_ERROR_CODES)[number];
+
+export interface ValidationErrorOptions {
+  code?: ValidationErrorCode;
+  name?: string;
+  field?: string;
+  value?: unknown;
+  constraint?: string;
+  cause?: unknown;
+}
