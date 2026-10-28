@@ -1,7 +1,9 @@
 /** Public package entry point for the layered tsava corpus toolkit. */
 
-export * from './core/errors.ts';
-export * from './core/types.ts';
+export * from './core/errors/index.ts';
+export * from './core/contracts/index.ts';
+export * from './core/config/index.ts';
+export * from './core/logging/index.ts';
 export * from './core/registry.ts';
 export * from './core/parser.ts';
 export * from './utils/text.ts';
