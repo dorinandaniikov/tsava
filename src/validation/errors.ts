@@ -38,3 +38,9 @@ export class ValidationError extends TsavaError {
     this.inputName = options.name ?? options.field ?? '<input>';
   }
 }
+
+export function isValidationError(value: unknown): value is ValidationError {
+  return value instanceof ValidationError;
+}
+
+/** Narrow any thrown value to a TypedValidationError without losing TsavaError codes. */
