@@ -70,3 +70,16 @@ export function validateNewsItem(value: unknown, name = 'item'): NewsItem {
     source,
   };
 }
+
+export function validateDocumentSection(value: unknown, name = 'section'): DocumentSection {
+  const raw = requireObject(value, name);
+  const items = requireArray<unknown>(raw.items, `${name}.items`, MAX_NEWS_ITEMS).map((item, index) =>
+    validateNewsItem(item, `${name}.items[${index}]`),
+  );
+  return {
+    heading: requireNonEmptyText(raw.heading, `${name}.heading`, 256),
+    items,
+  };
+}
+
+/** Validate and normalize a full DocumentRecord payload without silent coercion. */
