@@ -44,3 +44,14 @@ export function isValidationError(value: unknown): value is ValidationError {
 }
 
 /** Narrow any thrown value to a TypedValidationError without losing TsavaError codes. */
+export function asValidationError(error: unknown, fallbackCode: ValidationErrorCode = errorCodes.INVALID_PAYLOAD): ValidationError {
+  if (isValidationError(error)) return error;
+  if (isTsavaError(error) && (VALIDATION_ERROR_CODES as readonly ErrorCode[]).includes(error.code)) {
+    return new ValidationError(error.message, {
+      code: error.code as ValidationErrorCode,
+      cause: error,
+    });
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return new ValidationError(message, { code: fallbackCode, cause: error });
+}
