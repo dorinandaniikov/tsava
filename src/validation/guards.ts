@@ -180,3 +180,60 @@ export function requireModuleId(value: unknown, name = 'moduleId'): string {
   }
   return id;
 }
+
+export function requireModuleFilename(value: unknown, name = 'filename'): string {
+  const filename = requireNonEmptyText(value, name, 64);
+  if (!isSafeModuleId(filename)) {
+    throw new ValidationError(`${name} must match ${MODULE_ID_PATTERN.source}`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: MODULE_ID_PATTERN.source,
+    });
+  }
+  return filename;
+}
+
+export function requirePrefix(value: unknown, name = 'prefix'): string {
+  const prefix = requireNonEmptyText(value, name, 5);
+  if (!PREFIX_FORMAT.test(prefix)) {
+    throw new ValidationError(`${name} must match ${PREFIX_FORMAT.source}`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: PREFIX_FORMAT.source,
+    });
+  }
+  return prefix;
+}
+
+export function requireTimestamp(value: unknown, name = 'updatedAt'): string {
+  const stamp = requireNonEmptyText(value, name, 32);
+  if (!TIMESTAMP_PATTERN.test(stamp)) {
+    throw new ValidationError(`${name} must match YYYY-MM-DD HH:mm`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: TIMESTAMP_PATTERN.source,
+    });
+  }
+  const [date, time] = stamp.split(' ');
+  const [year, month, day] = date.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  const calendar = new Date(Date.UTC(year, month - 1, day, hour, minute));
+  const valid =
+    calendar.getUTCFullYear() === year &&
+    calendar.getUTCMonth() === month - 1 &&
+    calendar.getUTCDate() === day &&
+    calendar.getUTCHours() === hour &&
+    calendar.getUTCMinutes() === minute;
+  if (!valid) {
+    throw new ValidationError(`${name} is not a valid calendar timestamp`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: 'valid-calendar-date',
+    });
+  }
+  return stamp;
+}
