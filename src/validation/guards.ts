@@ -135,3 +135,48 @@ export function requireNumberInRange(
   }
   return value;
 }
+
+/** Convert CLI/config string numbers explicitly instead of silently coercing invalid text. */
+export function parseBoundedInteger(
+  value: unknown,
+  name: string,
+  range: NumberRange = {},
+): number {
+  requireNotNull(value, name);
+  let parsed: number;
+  if (typeof value === 'number') {
+    parsed = value;
+  } else if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!/^[+-]?\d+$/.test(trimmed)) {
+      throw new ValidationError(`${name} must be an integer string`, {
+        code: errorCodes.INVALID_PAYLOAD,
+        name,
+        value,
+        constraint: 'integer-string',
+      });
+    }
+    parsed = Number(trimmed);
+  } else {
+    throw new ValidationError(`${name} must be an integer`, {
+      code: errorCodes.INVALID_PAYLOAD,
+      name,
+      value,
+      constraint: 'integer',
+    });
+  }
+  return requireNumberInRange(parsed, name, { ...range, integer: true });
+}
+
+export function requireModuleId(value: unknown, name = 'moduleId'): string {
+  const id = requireNonEmptyText(value, name, 64);
+  if (!MODULE_ID_FORMAT.test(id)) {
+    throw new ValidationError(`${name} must match ${MODULE_ID_FORMAT.source}`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: MODULE_ID_FORMAT.source,
+    });
+  }
+  return id;
+}
