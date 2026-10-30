@@ -237,3 +237,63 @@ export function requireTimestamp(value: unknown, name = 'updatedAt'): string {
   }
   return stamp;
 }
+
+export function requireHttpUrl(value: unknown, name = 'url'): string {
+  const urlText = requireNonEmptyText(value, name, 2048);
+  let parsed: URL;
+  try {
+    parsed = new URL(urlText);
+  } catch (cause) {
+    throw new ValidationError(`${name} must be a valid URL`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      cause,
+    });
+  }
+  if (!(ALLOWED_URL_PROTOCOLS as readonly string[]).includes(parsed.protocol) || !parsed.hostname) {
+    throw new ValidationError(`${name} must use http:// or https:// with a host`, {
+      code: errorCodes.INVALID_IDENTIFIER,
+      name,
+      value,
+      constraint: 'http(s) URL',
+    });
+  }
+  return urlText;
+}
+
+/** Reject repeated keys/names in a collection, reporting the first duplicate. */
+export function assertUniqueKeys<T>(
+  items: readonly T[],
+  keyOf: (item: T) => string,
+  name: string,
+): void {
+  requireArray(items, name);
+  const seen = new Set<string>();
+  for (const item of items) {
+    const key = keyOf(item);
+    if (seen.has(key)) {
+      throw new ValidationError(`${name} contains a duplicate key: ${key}`, {
+        code: errorCodes.DUPLICATE_KEY,
+        name,
+        value: key,
+        constraint: 'unique',
+      });
+    }
+    seen.add(key);
+  }
+}
+
+/** Verify required string keys of a payload are present, non-empty and unique. */
+export function requireUniqueStringMap(
+  value: unknown,
+  name: string,
+  keys: readonly string[],
+): Record<string, string> {
+  const raw = requireObject(value, name);
+  const result: Record<string, string> = {};
+  for (const key of keys) {
+    result[key] = requireNonEmptyText(raw[key], `${name}.${key}`);
+  }
+  return result;
+}
