@@ -10,5 +10,5 @@ export * from './utils/text.ts';
 export * from './utils/paths.ts';
 export * from './utils/digest.ts';
 export * from './domain/corpus.ts';
-export * from './validation/document.ts';
+export * from './validation/index.ts';
 export * from './adapters/file-corpus.ts';
