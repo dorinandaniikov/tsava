@@ -55,3 +55,83 @@ export function requireNonEmptyText(value: unknown, name: string, maxLength = 40
   return trimmed;
 }
 
+export function requireObject(value: unknown, name: string): Record<string, unknown> {
+  requireNotNull(value, name);
+  if (typeof value !== 'object' || Array.isArray(value) || value instanceof Date || value instanceof RegExp) {
+    throw new ValidationError(`${name} must be a plain object`, {
+      code: errorCodes.INVALID_PAYLOAD,
+      name,
+      value,
+      constraint: 'plain-object',
+    });
+  }
+  return value as Record<string, unknown>;
+}
+
+export function requireArray<T = unknown>(value: unknown, name: string, maxLength = 10000): T[] {
+  requireNotNull(value, name);
+  if (!Array.isArray(value)) {
+    throw new ValidationError(`${name} must be an array`, {
+      code: errorCodes.INVALID_PAYLOAD,
+      name,
+      value,
+      constraint: 'array',
+    });
+  }
+  if (value.length > maxLength) {
+    throw new ValidationError(`${name} exceeds maximum length ${maxLength}`, {
+      code: errorCodes.OUT_OF_RANGE,
+      name,
+      value: value.length,
+      constraint: `length <= ${maxLength}`,
+    });
+  }
+  return value as T[];
+}
+
+export interface NumberRange {
+  min?: number;
+  max?: number;
+  integer?: boolean;
+}
+
+export function requireNumberInRange(
+  value: unknown,
+  name: string,
+  range: NumberRange = {},
+): number {
+  requireNotNull(value, name);
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new ValidationError(`${name} must be a finite number`, {
+      code: errorCodes.INVALID_PAYLOAD,
+      name,
+      value,
+      constraint: 'finite-number',
+    });
+  }
+  if (range.integer && !Number.isInteger(value)) {
+    throw new ValidationError(`${name} must be an integer`, {
+      code: errorCodes.OUT_OF_RANGE,
+      name,
+      value,
+      constraint: 'integer',
+    });
+  }
+  if (range.min !== undefined && value < range.min) {
+    throw new ValidationError(`${name} must be >= ${range.min}`, {
+      code: errorCodes.OUT_OF_RANGE,
+      name,
+      value,
+      constraint: `>= ${range.min}`,
+    });
+  }
+  if (range.max !== undefined && value > range.max) {
+    throw new ValidationError(`${name} must be <= ${range.max}`, {
+      code: errorCodes.OUT_OF_RANGE,
+      name,
+      value,
+      constraint: `<= ${range.max}`,
+    });
+  }
+  return value;
+}
