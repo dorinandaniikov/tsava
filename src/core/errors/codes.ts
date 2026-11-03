@@ -14,6 +14,9 @@ export const errorCodes = {
   DUPLICATE_MODULE: 'DUPLICATE_MODULE',
   MISSING_SOURCE: 'MISSING_SOURCE',
   UNEXPECTED_HEADING: 'UNEXPECTED_HEADING',
+  INVALID_STATE: 'INVALID_STATE',
+  STATE_CONFLICT: 'STATE_CONFLICT',
+  PRECONDITION_FAILED: 'PRECONDITION_FAILED',
 } as const;
 
 export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes];
