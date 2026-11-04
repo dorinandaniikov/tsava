@@ -22,7 +22,7 @@ export const errorCodes = {
 export type ErrorCode = (typeof errorCodes)[keyof typeof errorCodes];
 
 /** Broad family used by callers to decide how to react to a failure. */
-export type ErrorCategory = 'document' | 'input' | 'integrity' | 'system' | 'architecture';
+export type ErrorCategory = 'document' | 'input' | 'integrity' | 'system' | 'architecture' | 'state';
 
 export interface ErrorTaxonomyEntry {
   readonly code: ErrorCode;
