@@ -105,3 +105,33 @@ export interface RuleOutcome {
 /** Pure evaluator: no mutations, no throws; returns violations for the caller to classify. */
 export type StateRule = (context: RuleEvaluationContext) => RuleOutcome;
 
+export interface StateStore {
+  /** Return a defensive copy of the stored snapshot, or undefined when unknown. */
+  read(id: string): Promise<CorpusStateSnapshot | undefined>;
+  /** Atomically install next only when the stored version equals expectedVersion. */
+  commit(expectedVersion: number, next: CorpusStateSnapshot): Promise<CorpusStateSnapshot>;
+  /** Initialize a new snapshot only when no snapshot exists for the id. */
+  create(initial: CorpusStateSnapshot): Promise<CorpusStateSnapshot>;
+  /** Replace the stored snapshot unconditionally; intended for administrator repair. */
+  reset(next: CorpusStateSnapshot): Promise<CorpusStateSnapshot>;
+}
+
+export function isWorkflowState(value: unknown): value is WorkflowState {
+  return typeof value === 'string' && (WORKFLOW_STATES as readonly string[]).includes(value);
+}
+
+export function isTransitionCommand(value: unknown): value is TransitionCommand {
+  return typeof value === 'string' && (TRANSITION_COMMANDS as readonly string[]).includes(value);
+}
+
+export function createInitialSnapshot(id: string): CorpusStateSnapshot {
+  return {
+    id,
+    state: 'draft',
+    version: 0,
+    documents: [],
+    validationReport: null,
+    updatedAt: null,
+    appliedCommands: {},
+  };
+}
