@@ -24,3 +24,32 @@ export interface CorpusStateSnapshot {
   readonly appliedCommands: Readonly<Record<string, AppliedCommand>>;
 }
 
+export interface AppliedCommand {
+  readonly command: TransitionCommand;
+  readonly version: number;
+  readonly state: WorkflowState;
+}
+
+export interface TransitionRequest {
+  readonly command: TransitionCommand;
+  readonly expectedVersion?: number;
+  readonly expectedState?: WorkflowState;
+  /** Replaying an already applied key with the same command is a no-op. */
+  readonly idempotencyKey?: string;
+  readonly documents?: readonly DocumentRecord[];
+  readonly validationReport?: ValidationReport | null;
+  /** ISO-8601 timestamp used for monotonic ordering; defaults to current time. */
+  readonly now?: string;
+  readonly reason?: string;
+}
+
+export interface TransitionResult {
+  readonly snapshot: CorpusStateSnapshot;
+  readonly applied: boolean;
+  readonly idempotent: boolean;
+  readonly from: WorkflowState;
+  readonly to: WorkflowState;
+  readonly version: number;
+}
+
+/** Error details attached to STATE_CONFLICT and PRECONDITION_FAILED failures. */
