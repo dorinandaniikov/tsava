@@ -53,3 +53,30 @@ export interface TransitionResult {
 }
 
 /** Error details attached to STATE_CONFLICT and PRECONDITION_FAILED failures. */
+export interface StateConflictDetails {
+  readonly id: string;
+  readonly command: TransitionCommand;
+  readonly currentState: WorkflowState;
+  readonly currentVersion: number;
+  readonly expectedVersion?: number;
+  readonly expectedState?: WorkflowState;
+  readonly reason: string;
+  readonly ruleId?: RuleId;
+}
+
+/** Centralized rule identifiers used for classification and diagnostics. */
+export const RULE_IDS = [
+  'IDEMPOTENCY_KEY_REUSE',
+  'EXPECTED_VERSION',
+  'EXPECTED_STATE',
+  'ALLOWED_SOURCE_STATE',
+  'PAYLOAD_DOCUMENTS_REQUIRED',
+  'NO_DUPLICATE_DOCUMENTS',
+  'DOCUMENT_SCHEMA',
+  'VALIDATION_REPORT_REQUIRED',
+  'VALIDATION_REPORT_PASSED',
+  'MONOTONIC_TIMESTAMP',
+  'REASON_REQUIRED',
+  'STALE_REPORT_ON_REVISE',
+] as const;
+export type RuleId = (typeof RULE_IDS)[number];
