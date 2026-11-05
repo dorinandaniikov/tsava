@@ -111,6 +111,24 @@ export const ERROR_TAXONOMY: Readonly<Record<ErrorCode, ErrorTaxonomyEntry>> = {
     retryable: true,
     description: 'Filesystem access failed while listing, reading, or writing corpus data.',
   },
+  INVALID_STATE: {
+    code: 'INVALID_STATE',
+    category: 'state',
+    retryable: false,
+    description: 'A transition or command is not defined for the current lifecycle state.',
+  },
+  STATE_CONFLICT: {
+    code: 'STATE_CONFLICT',
+    category: 'state',
+    retryable: false,
+    description: 'A compare-and-swap expected version or active lease does not match the stored state.',
+  },
+  PRECONDITION_FAILED: {
+    code: 'PRECONDITION_FAILED',
+    category: 'state',
+    retryable: false,
+    description: 'A centralized business rule evaluator rejected the transition or payload.',
+  },
 };
 
 export const ALL_ERROR_CODES: readonly ErrorCode[] = Object.values(errorCodes);
