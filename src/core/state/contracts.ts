@@ -80,3 +80,28 @@ export const RULE_IDS = [
   'STALE_REPORT_ON_REVISE',
 ] as const;
 export type RuleId = (typeof RULE_IDS)[number];
+
+export interface RuleViolation {
+  readonly ruleId: RuleId;
+  readonly code: ErrorCode;
+  readonly message: string;
+  readonly details?: Record<string, unknown>;
+}
+
+export interface RuleEvaluationContext {
+  readonly id: string;
+  readonly command: TransitionCommand;
+  readonly request: TransitionRequest;
+  readonly snapshot: CorpusStateSnapshot;
+  readonly target: WorkflowState;
+  readonly changed: boolean;
+  readonly now: string;
+}
+
+export interface RuleOutcome {
+  readonly violations: readonly RuleViolation[];
+}
+
+/** Pure evaluator: no mutations, no throws; returns violations for the caller to classify. */
+export type StateRule = (context: RuleEvaluationContext) => RuleOutcome;
+
