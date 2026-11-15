@@ -21,4 +21,8 @@ export const CONFIG_KEYS = {
   maxSources: `${CONFIG_ENV_PREFIX}MAX_SOURCES`,
   logLevel: `${CONFIG_ENV_PREFIX}LOG_LEVEL`,
   strict: `${CONFIG_ENV_PREFIX}STRICT`,
+  timeoutMs: `${CONFIG_ENV_PREFIX}TIMEOUT_MS`,
+  maxAttempts: `${CONFIG_ENV_PREFIX}MAX_ATTEMPTS`,
+  retryDelayMs: `${CONFIG_ENV_PREFIX}RETRY_DELAY_MS`,
+  maxRemoteBytes: `${CONFIG_ENV_PREFIX}MAX_REMOTE_BYTES`,
 } as const;
