@@ -14,7 +14,7 @@ export class TsavaError extends Error {
   readonly details: Record<string, unknown>;
 
   constructor(code: ErrorCode, message: string, options: Omit<TsavaErrorOptions, 'code'> = {}) {
-    super(message, options.cause === undefined ? undefined : { cause: options.cause });
+    super(sanitizeText(message), options.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'TsavaError';
     this.code = code;
     this.details = options.details ?? {};
