@@ -3,6 +3,7 @@
 import { resolve } from 'node:path';
 import { TsavaError, errorCodes } from '../errors/index.ts';
 import type { CorpusOptions } from '../contracts/index.ts';
+import { resolveRetryPolicy, type RetryPolicy } from '../../utils/retry/index.ts';
 import { DEFAULT_CONFIG, CONFIG_KEYS, type LogLevel } from './defaults.ts';
 import {
   optionalNonNegativeInteger,
