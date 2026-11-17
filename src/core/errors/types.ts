@@ -1,6 +1,7 @@
 /** Structured error type and conversion helpers. */
 
 import { errorCodes, getErrorTaxonomy, isErrorCode, type ErrorCategory, type ErrorCode } from './codes.ts';
+import { sanitizeContext, sanitizeText, type SanitizedDiagnostic } from '../../utils/diagnostics/index.ts';
 
 export interface TsavaErrorOptions {
   code?: ErrorCode;
