@@ -46,6 +46,10 @@ const SPECIALIZED_CODES: readonly string[] = [
 
 export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): TsavaError {
   if (isTsavaError(error)) return error;
+  const code = (error as { code?: unknown } | null)?.code;
+  const resolved = typeof code === 'string' && SPECIALIZED_CODES.includes(code) && isErrorCode(code)
+    ? code
+    : fallbackCode;
   const message = error instanceof Error ? error.message : String(error);
   return new TsavaError(fallbackCode, message, { cause: error });
 }
