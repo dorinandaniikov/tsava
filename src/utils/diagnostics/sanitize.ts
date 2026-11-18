@@ -61,3 +61,20 @@ export function sanitizeContext(
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
+
+function sanitizeValue(value: unknown, depth: number): unknown {
+  if (value === null || value === undefined) return undefined;
+  if (typeof value === 'string') return sanitizeText(value, MAX_STRING_LENGTH);
+  if (typeof value === 'number') return Number.isFinite(value) ? value : String(value);
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'bigint') return value.toString();
+  if (value instanceof Error) return sanitizeText(value.message, MAX_STRING_LENGTH);
+  if (value instanceof RegExp) return value.source;
+  if (Array.isArray(value)) {
+    return value.slice(0, MAX_CONTEXT_KEYS).map((item) => sanitizeValue(item, depth + 1)).filter((item) => item !== undefined);
+  }
+  if (typeof value === 'object') {
+    return sanitizeContext(value as Record<string, unknown>, depth) ?? {};
+  }
+  return sanitizeText(value, MAX_STRING_LENGTH);
+}
