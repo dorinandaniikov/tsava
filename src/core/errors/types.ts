@@ -51,7 +51,24 @@ export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCode
     ? code
     : fallbackCode;
   const message = error instanceof Error ? error.message : String(error);
-  return new TsavaError(fallbackCode, message, { cause: error });
+  return new TsavaError(resolved, message, { cause: error });
+}
+
+/** Convert any failure into a redacted, structured diagnostic safe for logs and API responses. */
+export function toDiagnostic(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): SanitizedDiagnostic {
+  const normalized = toTsavaError(error, fallbackCode);
+  const details = normalized.details as Record<string, unknown>;
+  return sanitizeDiagnostic({
+    code: normalized.code,
+    message: normalized.message,
+    retryable: normalized.retryable,
+    context: {
+      ...details,
+      ...(Object.keys(details).length > 0 ? {} : {}),
+    },
+    attempts: typeof details.attempts === 'number' ? details.attempts : undefined,
+    durationMs: typeof details.durationMs === 'number' ? details.durationMs : undefined,
+  });
 }
 
 /** Create a typed error while validating the code against the taxonomy. */
