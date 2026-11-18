@@ -18,3 +18,22 @@ export interface SanitizedDiagnostic {
   readonly attempts?: number;
   readonly durationMs?: number;
 }
+
+export interface DiagnosticInput {
+  readonly code?: string;
+  readonly message: string;
+  readonly retryable?: boolean;
+  readonly context?: Record<string, unknown>;
+  readonly attempts?: number;
+  readonly durationMs?: number;
+}
+
+export function sanitizeText(raw: unknown, maxLength: number = MAX_MESSAGE_LENGTH): string {
+  let text = typeof raw === 'string' ? raw : String(raw ?? '');
+  text = text.replace(ANSI_PATTERN, '').replace(CONTROL_PATTERN, ' ');
+  text = text.replace(URL_CREDENTIALS, '$1[redacted]@');
+  text = text.replace(SENSITIVE_VALUE, '[redacted]');
+  text = text.replace(/\s+/g, ' ').trim();
+  if (text.length > maxLength) text = `${text.slice(0, maxLength - 3)}...`;
+  return text || 'unknown error';
+}
