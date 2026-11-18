@@ -17,7 +17,7 @@ export class TsavaError extends Error {
     super(sanitizeText(message), options.cause === undefined ? undefined : { cause: options.cause });
     this.name = 'TsavaError';
     this.code = code;
-    this.details = options.details ?? {};
+    this.details = sanitizeContext(options.details) ?? {};
   }
 
   /** Category derived from the shared taxonomy. */
