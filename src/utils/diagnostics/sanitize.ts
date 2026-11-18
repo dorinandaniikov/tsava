@@ -37,3 +37,27 @@ export function sanitizeText(raw: unknown, maxLength: number = MAX_MESSAGE_LENGT
   if (text.length > maxLength) text = `${text.slice(0, maxLength - 3)}...`;
   return text || 'unknown error';
 }
+
+/** Portable path rendering that strips traversal prefixes and normalizes separators. */
+export function sanitizeLocation(location: unknown): string {
+  if (typeof location !== 'string') return sanitizeText(location, MAX_STRING_LENGTH);
+  const normalized = location.replace(/\\/g, '/');
+  return sanitizeText(normalized.replace(/^[A-Za-z]:\//, ''), MAX_STRING_LENGTH);
+}
+
+/** Produce a JSON-safe context object with redacted keys and bounded size/depth. */
+export function sanitizeContext(
+  context?: Record<string, unknown>,
+  depth: number = 0,
+): Record<string, unknown> | undefined {
+  if (!context || depth > MAX_CONTEXT_DEPTH) return undefined;
+  const out: Record<string, unknown> = {};
+  for (const [key, rawValue] of Object.entries(context).slice(0, MAX_CONTEXT_KEYS)) {
+    if (SENSITIVE_KEY.test(key)) {
+      out[key] = '[redacted]';
+      continue;
+    }
+    out[key] = sanitizeValue(rawValue, depth + 1);
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
