@@ -70,3 +70,39 @@ export function delay(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /** Race an async operation against a timeout and an optional external AbortSignal. */
+export async function withTimeout<T>(
+  operation: (signal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+  options: TimeoutOptions = {},
+): Promise<T> {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    throw new TypeError('timeoutMs must be a positive finite number');
+  }
+  if (options.signal?.aborted) throw new AbortError(options.operationName);
+  const controller = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort(options.signal?.reason);
+  options.signal?.addEventListener('abort', onExternalAbort, { once: true });
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort(new TimeoutError(timeoutMs, options.operationName));
+    options.onTimeout?.(timeoutMs);
+  }, timeoutMs);
+
+  try {
+    return await operation(controller.signal);
+  } catch (error) {
+    if (timedOut && !(error instanceof TimeoutError)) {
+      throw new TimeoutError(timeoutMs, options.operationName);
+    }
+    if (controller.signal.aborted && options.signal?.aborted && !(error instanceof AbortError)) {
+      throw new AbortError(options.operationName);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    options.signal?.removeEventListener('abort', onExternalAbort);
+  }
+}
+
+/** Execute an operation with bounded attempts, exponential backoff and per-attempt timeout. */
