@@ -40,3 +40,33 @@ export class TimeoutError extends Error {
     this.operationName = operationName;
   }
 }
+
+export class AbortError extends Error {
+  readonly code = 'ADAPTER_ABORTED';
+
+  constructor(operationName = 'operation') {
+    super(`${operationName} was aborted`);
+    this.name = 'AbortError';
+  }
+}
+
+export function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) return signal?.aborted ? Promise.reject(new AbortError('delay')) : Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new AbortError('delay'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new AbortError('delay'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/** Race an async operation against a timeout and an optional external AbortSignal. */
