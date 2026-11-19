@@ -78,3 +78,20 @@ function sanitizeValue(value: unknown, depth: number): unknown {
   }
   return sanitizeText(value, MAX_STRING_LENGTH);
 }
+
+export function sanitizeDiagnostic(input: DiagnosticInput): SanitizedDiagnostic {
+  const diagnostic: SanitizedDiagnostic = {
+    code: sanitizeText(input.code ?? 'ADAPTER_ERROR', 64),
+    message: sanitizeText(input.message),
+    retryable: input.retryable === true,
+  };
+  const context = sanitizeContext(input.context);
+  if (context) diagnostic.context = context;
+  if (input.attempts !== undefined && Number.isInteger(input.attempts) && input.attempts >= 0) {
+    diagnostic.attempts = input.attempts;
+  }
+  if (input.durationMs !== undefined && Number.isFinite(input.durationMs) && input.durationMs >= 0) {
+    diagnostic.durationMs = Math.floor(input.durationMs);
+  }
+  return diagnostic;
+}
