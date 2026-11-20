@@ -106,3 +106,83 @@ export async function withTimeout<T>(
 }
 
 /** Execute an operation with bounded attempts, exponential backoff and per-attempt timeout. */
+export async function retryAsync<T>(
+  operation: (signal: AbortSignal, attempt: number) => Promise<T>,
+  options: RetryOptions = {},
+): Promise<AttemptOutcome<T>> {
+  const policy = options.policy ?? DEFAULT_RETRY_POLICY;
+  const timeoutMs = clampNumber(policy.timeoutMs, 1, Number.MAX_SAFE_INTEGER);
+  const shouldRetry = options.shouldRetry ?? (() => true);
+  const sleep = options.delay ?? delay;
+  const started = Date.now();
+  let lastError: unknown = new Error('No attempts were executed');
+
+  for (let attempt = 1; attempt <= policy.maxAttempts; attempt += 1) {
+    if (options.signal?.aborted) {
+      return {
+        ok: false,
+        error: new AbortError(options.operationName),
+        attempts: attempt - 1,
+        durationMs: Date.now() - started,
+        timedOut: false,
+        aborted: true,
+      };
+    }
+    const attemptStart = Date.now();
+    try {
+      const value = await withTimeout(
+        (signal) => operation(signal, attempt),
+        timeoutMs,
+        { operationName: options.operationName, signal: options.signal, onTimeout: options.onTimeout },
+      );
+      return { ok: true, value, attempts: attempt, durationMs: Date.now() - started, timedOut: false, aborted: false };
+    } catch (error) {
+      lastError = error;
+      const timedOut = error instanceof TimeoutError;
+      const aborted = error instanceof AbortError || options.signal?.aborted === true;
+      const willRetry = !aborted && attempt < policy.maxAttempts && shouldRetry(error, attempt);
+      const retryAfter = options.retryAfterMs?.(error);
+      const backoffMs = retryAfter !== undefined
+        ? clampNumber(retryAfter, 0, policy.maxDelayMs * policy.maxAttempts)
+        : computeBackoffDelay(attempt - 1, policy);
+      options.onAttempt?.({
+        attempt,
+        durationMs: Date.now() - attemptStart,
+        error,
+        willRetry,
+        delayMs: willRetry ? backoffMs : 0,
+      });
+      if (!willRetry) {
+        return {
+          ok: false,
+          error: lastError,
+          attempts: attempt,
+          durationMs: Date.now() - started,
+          timedOut,
+          aborted,
+        };
+      }
+      try {
+        await sleep(backoffMs);
+      } catch (sleepError) {
+        return {
+          ok: false,
+          error: sleepError,
+          attempts: attempt,
+          durationMs: Date.now() - started,
+          timedOut: false,
+          aborted: true,
+        };
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    error: lastError,
+    attempts: policy.maxAttempts,
+    durationMs: Date.now() - started,
+    timedOut: lastError instanceof TimeoutError,
+    aborted: false,
+  };
+}
