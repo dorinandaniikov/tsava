@@ -25,3 +25,28 @@ export function clampNumber(value: number, min: number, max: number): number {
 }
 
 /** Validate and normalize a user-supplied retry policy; throws TypeError on invalid values. */
+export function resolveRetryPolicy(input: RetryPolicyInput = {}, fallback: RetryPolicy = DEFAULT_RETRY_POLICY): RetryPolicy {
+  if (input === null || typeof input !== 'object') {
+    throw new TypeError('retry policy must be an object');
+  }
+  const numeric = (name: keyof RetryPolicy, min: number): number => {
+    const value = input[name] ?? fallback[name];
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < min) {
+      throw new TypeError(`retry.${name} must be a finite number >= ${min}`);
+    }
+    return value;
+  };
+  const maxAttempts = Math.floor(numeric('maxAttempts', 1));
+  const initialDelayMs = Math.floor(numeric('initialDelayMs', 0));
+  const maxDelayMs = Math.floor(numeric('maxDelayMs', 0));
+  if (maxDelayMs < initialDelayMs) {
+    throw new TypeError('retry.maxDelayMs must be >= retry.initialDelayMs');
+  }
+  const backoffFactor = numeric('backoffFactor', 1);
+  const jitterRatio = numeric('jitterRatio', 0);
+  if (jitterRatio > 1) {
+    throw new TypeError('retry.jitterRatio must be <= 1');
+  }
+  const timeoutMs = Math.floor(numeric('timeoutMs', 1));
+  return { maxAttempts, initialDelayMs, maxDelayMs, backoffFactor, jitterRatio, timeoutMs };
+}
