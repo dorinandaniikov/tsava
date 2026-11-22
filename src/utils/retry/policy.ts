@@ -50,3 +50,20 @@ export function resolveRetryPolicy(input: RetryPolicyInput = {}, fallback: Retry
   const timeoutMs = Math.floor(numeric('timeoutMs', 1));
   return { maxAttempts, initialDelayMs, maxDelayMs, backoffFactor, jitterRatio, timeoutMs };
 }
+
+/** Exponential delay for a zero-based retry index with bounded deterministic jitter. */
+export function computeBackoffDelay(
+  retryIndex: number,
+  policy: RetryPolicy = DEFAULT_RETRY_POLICY,
+  random: () => number = Math.random,
+): number {
+  if (!Number.isInteger(retryIndex) || retryIndex < 0) {
+    throw new TypeError('retryIndex must be a non-negative integer');
+  }
+  const base = policy.initialDelayMs * Math.pow(policy.backoffFactor, retryIndex);
+  const capped = clampNumber(base, policy.initialDelayMs, policy.maxDelayMs);
+  if (policy.jitterRatio <= 0 || capped <= 0) return Math.floor(capped);
+  const unit = random();
+  const factor = 1 - policy.jitterRatio / 2 + policy.jitterRatio * (Number.isFinite(unit) ? clampNumber(unit, 0, 1) : 0.5);
+  return Math.floor(clampNumber(capped * factor, 0, policy.maxDelayMs));
+}
