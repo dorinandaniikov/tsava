@@ -135,6 +135,42 @@ export const ERROR_TAXONOMY: Readonly<Record<ErrorCode, ErrorTaxonomyEntry>> = {
     retryable: false,
     description: 'A centralized business rule evaluator rejected the transition or payload.',
   },
+  ADAPTER_TIMEOUT: {
+    code: 'ADAPTER_TIMEOUT',
+    category: 'system',
+    retryable: true,
+    description: 'An external adapter operation exceeded its configured timeout budget.',
+  },
+  ADAPTER_UNAVAILABLE: {
+    code: 'ADAPTER_UNAVAILABLE',
+    category: 'system',
+    retryable: true,
+    description: 'An external dependency or resource could not be reached or opened.',
+  },
+  ADAPTER_ABORTED: {
+    code: 'ADAPTER_ABORTED',
+    category: 'system',
+    retryable: false,
+    description: 'An adapter operation was cancelled through an abort signal.',
+  },
+  MALFORMED_RESOURCE: {
+    code: 'MALFORMED_RESOURCE',
+    category: 'document',
+    retryable: false,
+    description: 'A resource returned by an external adapter is incomplete or malformed.',
+  },
+  PARTIAL_WRITE: {
+    code: 'PARTIAL_WRITE',
+    category: 'system',
+    retryable: true,
+    description: 'A filesystem or remote write stopped before the complete payload was persisted.',
+  },
+  REMOTE_FAILURE: {
+    code: 'REMOTE_FAILURE',
+    category: 'system',
+    retryable: true,
+    description: 'A remote endpoint returned an error response or an invalid payload.',
+  },
 };
 
 export const ALL_ERROR_CODES: readonly ErrorCode[] = Object.values(errorCodes);
