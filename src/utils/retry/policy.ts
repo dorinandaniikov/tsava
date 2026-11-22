@@ -67,3 +67,17 @@ export function computeBackoffDelay(
   const factor = 1 - policy.jitterRatio / 2 + policy.jitterRatio * (Number.isFinite(unit) ? clampNumber(unit, 0, 1) : 0.5);
   return Math.floor(clampNumber(capped * factor, 0, policy.maxDelayMs));
 }
+
+/** Delay advertised by a remote peer in milliseconds, or undefined when absent/invalid. */
+export function parseRetryAfterMs(value: string | number | null | undefined, now: () => number = Date.now): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value >= 0 ? Math.floor(value) : undefined;
+  }
+  const trimmed = value.trim();
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.floor(seconds * 1000);
+  const dateMs = Date.parse(trimmed);
+  if (!Number.isFinite(dateMs)) return undefined;
+  return Math.max(0, Math.floor(dateMs - now()));
+}
