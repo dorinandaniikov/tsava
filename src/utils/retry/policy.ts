@@ -17,3 +17,11 @@ export const DEFAULT_RETRY_POLICY: Readonly<RetryPolicy> = Object.freeze({
   jitterRatio: 0.2,
   timeoutMs: 5000,
 });
+
+export interface RetryPolicyInput extends Partial<RetryPolicy> {}
+
+export function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Validate and normalize a user-supplied retry policy; throws TypeError on invalid values. */
