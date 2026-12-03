@@ -77,10 +77,7 @@ export function toDiagnostic(error: unknown, fallbackCode: ErrorCode = errorCode
     code: normalized.code,
     message: normalized.message,
     retryable: normalized.retryable,
-    context: {
-      ...details,
-      ...(Object.keys(details).length > 0 ? {} : {}),
-    },
+    context: details,
     attempts: typeof details.attempts === 'number' ? details.attempts : undefined,
     durationMs: typeof details.durationMs === 'number' ? details.durationMs : undefined,
   });
