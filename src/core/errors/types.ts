@@ -48,6 +48,14 @@ const SPECIALIZED_CODES: readonly ErrorCode[] = [
   errorCodes.PARTIAL_WRITE,
 ];
 
+function externalErrorCode(error: unknown): ErrorCode | undefined {
+  if (error === null || typeof error !== 'object') return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === 'string' && isErrorCode(code) && SPECIALIZED_CODES.includes(code)
+    ? code
+    : undefined;
+}
+
 export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): TsavaError {
   if (isTsavaError(error)) return error;
   const code = (error as { code?: unknown } | null)?.code;
