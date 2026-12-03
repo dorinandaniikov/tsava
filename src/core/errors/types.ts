@@ -36,13 +36,16 @@ export function isTsavaError(value: unknown): value is TsavaError {
   return value instanceof TsavaError;
 }
 
-/** Codes that identify a specific adapter failure independently of the fallback code. */
-const SPECIALIZED_CODES: readonly string[] = [
-  'ADAPTER_TIMEOUT',
-  'ADAPTER_ABORTED',
-  'REMOTE_FAILURE',
-  'MALFORMED_RESOURCE',
-  'PARTIAL_WRITE',
+/**
+ * Codes that identify a specific adapter failure independently of the fallback code.
+ * Non-retryable domain/input codes are never inferred from arbitrary external objects.
+ */
+const SPECIALIZED_CODES: readonly ErrorCode[] = [
+  errorCodes.ADAPTER_TIMEOUT,
+  errorCodes.ADAPTER_ABORTED,
+  errorCodes.REMOTE_FAILURE,
+  errorCodes.MALFORMED_RESOURCE,
+  errorCodes.PARTIAL_WRITE,
 ];
 
 export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): TsavaError {
