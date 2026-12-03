@@ -53,8 +53,8 @@ export class DocumentParser {
 
     const columnLine = readRequiredField(lines, '栏目', parts.filename);
     const columnMatch = /^(.*?)\s+主题：\s*(.*)$/.exec(columnLine);
-    if (!columnMatch) {
-      throw new TsavaError(errorCodes.INVALID_FIELD, 'Column line must contain a 主题 section', {
+    if (!columnMatch || !columnMatch[1].trim() || !columnMatch[2].trim()) {
+      throw new TsavaError(errorCodes.INVALID_FIELD, 'Column line must contain non-empty 栏目 and 主题 sections', {
         filename: parts.filename,
         field: 'column',
       });
