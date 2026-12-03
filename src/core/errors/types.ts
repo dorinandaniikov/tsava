@@ -58,10 +58,13 @@ function externalErrorCode(error: unknown): ErrorCode | undefined {
 
 export function toTsavaError(error: unknown, fallbackCode: ErrorCode = errorCodes.IO_FAILURE): TsavaError {
   if (isTsavaError(error)) return error;
-  const code = (error as { code?: unknown } | null)?.code;
-  const resolved = typeof code === 'string' && SPECIALIZED_CODES.includes(code) && isErrorCode(code)
-    ? code
-    : fallbackCode;
+  if (error instanceof TimeoutError) {
+    return new TsavaError(errorCodes.ADAPTER_TIMEOUT, error.message, { cause: error });
+  }
+  if (error instanceof AbortError) {
+    return new TsavaError(errorCodes.ADAPTER_ABORTED, error.message, { cause: error });
+  }
+  const resolved = externalErrorCode(error) ?? fallbackCode;
   const message = error instanceof Error ? error.message : String(error);
   return new TsavaError(resolved, message, { cause: error });
 }
