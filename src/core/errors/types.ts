@@ -2,6 +2,7 @@
 
 import { errorCodes, getErrorTaxonomy, isErrorCode, type ErrorCategory, type ErrorCode } from './codes.ts';
 import { sanitizeContext, sanitizeText, type SanitizedDiagnostic } from '../../utils/diagnostics/index.ts';
+import { AbortError, TimeoutError } from '../../utils/retry/execute.ts';
 
 export interface TsavaErrorOptions {
   code?: ErrorCode;
